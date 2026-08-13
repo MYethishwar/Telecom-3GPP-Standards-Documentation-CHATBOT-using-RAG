@@ -1,0 +1,23 @@
+# Golden set: questions the indexed corpus SHOULD be able to answer.
+# One JSON object per line. `expected_clause_prefix` is a dotted-prefix
+# match (see eval/metrics.py) set from public 3GPP domain knowledge; treat
+# it as a hint to reconcile against the actually-indexed version rather
+# than ground truth carved in stone -- clause numbering shifts slightly
+# release to release. `expected_keywords` are checked case-insensitively
+# against the final answer text.
+{"id": "g01", "question": "Which network function in the 5G Core selects the SMF for a UE's PDU session?", "spec_id": "23.501", "expected_clause_prefix": null, "expected_keywords": ["AMF"], "category": "architecture"}
+{"id": "g02", "question": "What identifies a network slice in the 5G System?", "spec_id": "23.501", "expected_clause_prefix": null, "expected_keywords": ["S-NSSAI"], "category": "architecture"}
+{"id": "g03", "question": "What are the three RRC states defined for NR?", "spec_id": "38.331", "expected_clause_prefix": "4.2", "expected_keywords": ["RRC_IDLE", "RRC_CONNECTED", "RRC_INACTIVE"], "category": "ran"}
+{"id": "g04", "question": "What is the SUCI and why is it used instead of the SUPI over the radio interface?", "spec_id": "33.501", "expected_clause_prefix": null, "expected_keywords": ["SUCI", "conceal"], "category": "security"}
+{"id": "g05", "question": "Which function performs primary authentication of a UE in 5G, and what protocol family does it support?", "spec_id": "33.501", "expected_clause_prefix": null, "expected_keywords": ["AUSF"], "category": "security"}
+{"id": "g06", "question": "Over which NAS procedure does a UE first register with the 5G Core network?", "spec_id": "24.501", "expected_clause_prefix": "5.5.1", "expected_keywords": ["registration"], "category": "nas"}
+{"id": "g07", "question": "What identifier does the AMF assign a UE to avoid repeatedly sending its permanent identity over the air?", "spec_id": "24.501", "expected_clause_prefix": null, "expected_keywords": ["GUTI"], "category": "nas"}
+{"id": "g08", "question": "What transport protocol and serialization does the 5G Core Service Based Interface use between network functions?", "spec_id": "29.500", "expected_clause_prefix": null, "expected_keywords": ["HTTP"], "category": "sba"}
+{"id": "g09", "question": "Which network function maintains the mapping between a UE's IP address and its PDU session in the 5G Core?", "spec_id": "23.501", "expected_clause_prefix": null, "expected_keywords": ["UPF"], "category": "architecture"}
+{"id": "g10", "question": "What does the NRF do in the 5G Service Based Architecture?", "spec_id": "29.500", "expected_clause_prefix": null, "expected_keywords": ["discover", "regist"], "category": "sba"}
+{"id": "g11", "question": "Into which two logical node types can a gNB be functionally split in NG-RAN architecture?", "spec_id": "38.401", "expected_clause_prefix": null, "expected_keywords": ["CU", "DU"], "category": "ran"}
+{"id": "g12", "question": "What framework governs QoS and charging decisions for a UE's traffic in the 5G System?", "spec_id": "23.503", "expected_clause_prefix": null, "expected_keywords": ["PCF"], "category": "architecture"}
+{"id": "g13", "question": "Which 5G Core service handles mobility and access management operations exposed over the SBI?", "spec_id": "29.518", "expected_clause_prefix": null, "expected_keywords": ["Namf", "AMF"], "category": "sba"}
+{"id": "g14", "question": "What is the 5G Network Resource Model used for in 3GPP management and orchestration?", "spec_id": "28.541", "expected_clause_prefix": null, "expected_keywords": ["NRM"], "category": "oam"}
+{"id": "g15", "question": "What procedure does a UE run to request a PDU session after registering with the network?", "spec_id": "23.502", "expected_clause_prefix": null, "expected_keywords": ["PDU session establishment"], "category": "procedures"}
+{"id": "g16", "question": "Which reference point connects the RAN to the AMF in the 5G System, and which connects the RAN to the UPF?", "spec_id": "23.501", "expected_clause_prefix": null, "expected_keywords": ["N2", "N3"], "category": "architecture"}

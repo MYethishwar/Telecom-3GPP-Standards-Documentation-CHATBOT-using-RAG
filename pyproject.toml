@@ -1,0 +1,101 @@
+[project]
+name = "tgpp-rag"
+version = "0.1.0"
+description = "Grounded question answering over 3GPP telecom standards, with a verification gate that refuses rather than guesses"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+dependencies = [
+    # Service layer
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "httpx>=0.27",
+
+    # Vector store
+    "qdrant-client>=1.12",
+
+    # Local models: embeddings, reranking, entailment
+    "sentence-transformers>=3.3",
+    "torch>=2.5",
+
+    # Document parsing
+    "python-docx>=1.1",
+    "pypdf>=5.1",
+    "lxml>=5.3",
+
+    # LLM providers
+    "anthropic>=0.40",
+
+    # CLI / ops
+    "typer>=0.15",
+    "rich>=13.9",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.57"]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-requests",
+]
+
+[project.scripts]
+tgpp = "tgpp_rag.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tgpp_rag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "evals"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    "B008",   # FastAPI's Depends() in defaults is the documented pattern
+    "RUF001", # 3GPP text legitimately contains non-ASCII (§, µ, ×)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["tgpp_rag"]
+mypy_path = "src"
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+
+# The local-model stack ships without type hints; don't let that block the
+# build. `openai` is an optional extra (`.[openai]`), not installed by
+# default, so mypy would otherwise fail on a perfectly valid conditional
+# import every time it runs without that extra present.
+[[tool.mypy.overrides]]
+module = ["sentence_transformers.*", "torch.*", "docx.*", "pypdf.*", "qdrant_client.*", "openai.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: needs a running Qdrant and downloaded models",
+    "llm: calls a live LLM provider and costs money",
+]
+filterwarnings = ["ignore::DeprecationWarning:pypdf.*"]
+
+[tool.coverage.run]
+source = ["src/tgpp_rag"]
+omit = ["*/cli.py"]

@@ -1,0 +1,32 @@
+.env
+.venv/
+venv/
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Downloaded specs and derived artefacts. `make ingest` rebuilds all of it.
+data/raw/
+data/parsed/
+data/index/
+!data/sample/
+
+# Model weights cached by sentence-transformers
+.cache/
+models/
+
+node_modules/
+apps/web/dist/
+
+.DS_Store
+.idea/
+.vscode/
+*.log

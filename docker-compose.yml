@@ -1,0 +1,47 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports:
+      - "6333:6333" # REST + gRPC-over-HTTP admin
+      - "6334:6334" # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:6333/healthz')\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - TGPP_QDRANT__URL=http://qdrant:6333
+    volumes:
+      # BM25's fitted vocabulary and the model cache both need to survive a
+      # container restart -- neither is cheap to rebuild (BM25 needs a full
+      # re-ingest; the model cache needs a re-download from HuggingFace).
+      - bm25_index:/app/data/index
+      - hf_cache:/app/.cache/huggingface
+    depends_on:
+      qdrant:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  qdrant_data:
+  bm25_index:
+  hf_cache:
