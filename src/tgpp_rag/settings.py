@@ -65,6 +65,14 @@ class LLMSettings(BaseSettings):
     refusal_fallback_model: str = "claude-opus-4-8"
 
     ollama_base_url: str = "http://localhost:11434"
+    # CPU-bound local inference is a different latency regime from a hosted
+    # API -- found by running this against a real 3B model on a CPU-only
+    # machine, where the shared 60s `request_timeout_s` (tuned for
+    # Anthropic/OpenAI) timed out on a single question before the model
+    # finished generating. Ollama gets its own, more generous default
+    # rather than raising the shared one, since the hosted providers don't
+    # need it.
+    ollama_request_timeout_s: float = 300.0
 
 
 class QdrantSettings(BaseSettings):

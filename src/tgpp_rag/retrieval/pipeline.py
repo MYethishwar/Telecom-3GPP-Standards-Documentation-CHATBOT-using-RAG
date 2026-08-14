@@ -68,6 +68,18 @@ def _load_bm25(path: Path = DEFAULT_BM25_PATH) -> BM25Encoder:
     return _bm25_cache[path]
 
 
+# Found by running this against the real, fully-indexed corpus: a single
+# very long clause (e.g. TS 24.501 6.1.4.2) can split into a dozen-plus
+# overlapping sub-chunks (see `ingest/chunker.py`). Expanding one reranked
+# hit to *all* of its siblings let one such clause balloon the evidence
+# block to a dozen-plus entries -- each silently inheriting the seed's
+# rerank score rather than being scored on its own -- crowding out other
+# genuinely-reranked clauses and inflating the generation prompt for no
+# proportional benefit. Capping per-seed keeps the "recover surrounding
+# context" intent without letting one clause's chunk count dominate.
+_MAX_SIBLINGS_PER_SEED = 3
+
+
 def _expand_to_parent_clauses(
     chunks: list[RetrievedChunk], store: ClauseStore
 ) -> list[RetrievedChunk]:
@@ -75,16 +87,22 @@ def _expand_to_parent_clauses(
     clause (see `ingest/chunker.py` -- a long clause is split into several
     chunks sharing one `clause_path`). This recovers context a naive
     sub-chunk hit would miss, without ever pulling in a *different* clause
-    the reranker didn't actually endorse.
+    the reranker didn't actually endorse -- and without letting one
+    unusually long clause crowd out everything else (see
+    `_MAX_SIBLINGS_PER_SEED` above).
     """
     seen_chunk_ids = {rc.chunk.chunk_id for rc in chunks}
     expanded = list(chunks)
     for rc in chunks:
         siblings = store.get_clause_chunks(rc.chunk.spec_id, rc.chunk.clause_path.dotted)
+        added = 0
         for sibling in siblings:
+            if added >= _MAX_SIBLINGS_PER_SEED:
+                break
             if sibling.chunk_id not in seen_chunk_ids and not sibling.is_table:
                 seen_chunk_ids.add(sibling.chunk_id)
                 expanded.append(RetrievedChunk(chunk=sibling, rerank_score=rc.rerank_score))
+                added += 1
     return expanded
 
 

@@ -19,7 +19,7 @@ class OllamaProvider(LLMProvider):
     def __init__(self, settings: LLMSettings) -> None:
         self.settings = settings
         self.client = httpx.Client(
-            base_url=settings.ollama_base_url, timeout=settings.request_timeout_s
+            base_url=settings.ollama_base_url, timeout=settings.ollama_request_timeout_s
         )
 
     def complete(self, *, system: str, user: str, max_tokens: int) -> LLMResult:

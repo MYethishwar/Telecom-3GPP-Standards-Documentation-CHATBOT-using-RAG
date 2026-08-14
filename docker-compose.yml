@@ -7,7 +7,13 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
     healthcheck:
-      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:6333/healthz')\" || exit 1"]
+      # The official image is a bare Debian base plus the qdrant binary --
+      # verified empirically (no curl, wget, python3, or even busybox) --
+      # so there's nothing to shell out to for an HTTP check. bash is
+      # present, though, and its `/dev/tcp` pseudo-device gives a
+      # dependency-free TCP-level check: the port either accepts a
+      # connection or it doesn't.
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/6333' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
